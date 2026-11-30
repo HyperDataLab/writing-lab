@@ -12,5 +12,5 @@
     "types": ["node"],
     "paths": { "@/*": ["./../src/*"] }
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }
