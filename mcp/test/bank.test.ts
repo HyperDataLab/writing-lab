@@ -38,6 +38,17 @@ describe("check_meaning (offline)", () => {
     const r = await callTool(client, "check_meaning", { original: "The drug did not work.", revised: "The drug worked." });
     assert.equal(r.structured.passed, false);
   });
+  it("fails on added negation, unit change, and citation author swap", async () => {
+    const neg = await callTool(client, "check_meaning", { original: "The drug improved scores.", revised: "The drug did not improve scores." });
+    assert.equal(neg.structured.passed, false);
+    assert.equal(neg.structured.meaningCheck.addedNegation, true);
+    const unit = await callTool(client, "check_meaning", { original: "Dose was 20mg (Smith & Jones, 2020).", revised: "Dose was 25mg (Smith & Jones, 2020)." });
+    assert.equal(unit.structured.passed, false);
+    const swap = await callTool(client, "check_meaning", { original: "Large (Smith & Jones, 2020).", revised: "Large (Jones & Smith, 2020)." });
+    assert.equal(swap.structured.passed, false);
+    const ok = await callTool(client, "check_meaning", { original: "Large (Nguyen và cộng sự, 2020), suggests a link.", revised: "Nguyen et al. (2020) indicates a link, large." });
+    assert.equal(ok.structured.passed, true);
+  });
   it("hedge marker comparison is case-insensitive", async () => {
     const r = await callTool(client, "check_meaning", { original: "It May work.", revised: "It may work." });
     assert.equal(r.structured.passed, true);

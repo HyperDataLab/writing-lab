@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { askJson, llmConfig } from "../src/llm.js";
 import { completion, jsonCompletion, startMockLlm } from "./helpers.js";
 
+process.env.WRITING_LLM_BACKOFF_SCALE = "0";
 const mock = await startMockLlm();
 after(() => mock.close());
 beforeEach(() => { mock.reset(); process.env.WRITING_LLM_API_KEY = "test-key"; });
@@ -86,6 +87,46 @@ describe("llm client", () => {
     mock.queue.push({ status: 401, body: "bad key" });
     await assert.rejects(askJson(msgs), /LLM request failed: 401 bad key/);
     assert.equal(mock.requests.length, 1);
+  });
+
+  it("4xx other than 429 is not retried (covered above); 5xx and 429 are retried", async () => {
+    mock.queue.push({ status: 503, body: "busy" }, { status: 429, body: "slow" }, jsonCompletion({ ok: 1 }));
+    assert.deepEqual((await askJson(msgs)).data, { ok: 1 });
+    assert.equal(mock.requests.length, 3);
+  });
+
+  it("persistent 5xx fails after 2 retries (3 requests)", async () => {
+    mock.queue.push({ status: 500, body: "boom" });
+    await assert.rejects(askJson(msgs), /LLM request failed: 500 boom/);
+    assert.equal(mock.requests.length, 3);
+  });
+
+  it("sends max_tokens (default 4096, overridable)", async () => {
+    mock.queue.push(jsonCompletion({}));
+    await askJson(msgs);
+    assert.equal(mock.requests[0]!.body.max_tokens, 4096);
+    await askJson(msgs, { maxTokens: 512 });
+    assert.equal(mock.requests[1]!.body.max_tokens, 512);
+  });
+
+  it("finish_reason length gives a truncation error without retry", async () => {
+    mock.queue.push({ body: JSON.stringify({ choices: [{ message: { content: '{"a":' }, finish_reason: "length" }] }) });
+    await assert.rejects(askJson(msgs), /response truncated/);
+    assert.equal(mock.requests.length, 1);
+  });
+
+  it("truncation is also detected in SSE streams", async () => {
+    const sse = [`data: ${JSON.stringify({ choices: [{ delta: { content: '{"a":' }, finish_reason: "length" }] })}`, "", "data: [DONE]", ""].join("\n");
+    mock.queue.push({ body: sse, contentType: "text/event-stream" });
+    await assert.rejects(askJson(msgs), /response truncated/);
+  });
+
+  it("non-object JSON (array, string, null) is rejected", async () => {
+    for (const content of ["[1,2]", '"text"', "null", "42"]) {
+      mock.reset();
+      mock.queue.push(completion(content));
+      await assert.rejects(askJson(msgs), /must be an object/, content);
+    }
   });
 
   it("missing key errors before any request", async () => {
