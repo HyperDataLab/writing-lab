@@ -3,10 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "bin": { "writing-lab-mcp": "dist/server.js" },
+  "bin": {
+    "writing-lab-mcp": "dist/cli.js"
+  },
   "scripts": {
-    "dev": "tsx src/server.ts",
-    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.js --alias:@=../src --banner:js=\"#!/usr/bin/env node\"",
+    "dev": "tsx src/cli.ts",
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.js --alias:@=../src --banner:js=\"#!/usr/bin/env node\"",
     "typecheck": "tsc --noEmit",
     "smoke": "tsx src/smoke.ts"
   },
