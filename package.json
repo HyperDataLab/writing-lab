@@ -6,7 +6,10 @@
   "engines": {
     "node": ">=20.9"
   },
-  "workspaces": ["worker"],
+  "workspaces": [
+    "worker",
+    "mcp"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,7 +18,9 @@
     "typecheck": "tsc --noEmit",
     "dev:worker": "npm run dev --workspace=@writing-lab/worker",
     "typecheck:worker": "npm run typecheck --workspace=@writing-lab/worker",
-    "deploy:worker": "npm run deploy --workspace=@writing-lab/worker"
+    "deploy:worker": "npm run deploy --workspace=@writing-lab/worker",
+    "dev:mcp": "npm run dev --workspace=@writing-lab/mcp",
+    "build:mcp": "npm run build --workspace=@writing-lab/mcp"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
