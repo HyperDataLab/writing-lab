@@ -29,3 +29,11 @@ The Writing Lab routes include Evaluate, Revise, Generate, History, Calibration,
 ## Worker API
 
 `GET /api/health` confirms that the Worker is reachable. Set `NEXT_PUBLIC_WORKER_API_URL` to the deployed Worker URL for production. Add API routes under `/v1/*` and keep secrets in Wrangler secrets rather than `wrangler.toml`.
+
+## Deploy the web app to Cloudflare Workers
+
+`writinglab.hyperdatalab.org` runs on Cloudflare Workers through [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) (Worker `hyperdatalab-writinglab`, config in `wrangler.jsonc` and `open-next.config.ts`). This is separate from the API Worker in `worker/`. Public `NEXT_PUBLIC_*` build values live in `.env.production`.
+
+- `npm run preview`: build and run locally in workerd.
+- `npm run deploy`: build and deploy (`npx wrangler login` first).
+- On Windows, if `npm run deploy` fails while starting workerd, run `npx opennextjs-cloudflare build` and then `OPEN_NEXT_DEPLOY=true npx wrangler deploy`.
