@@ -20,7 +20,10 @@
     "typecheck:worker": "npm run typecheck --workspace=@writing-lab/worker",
     "deploy:worker": "npm run deploy --workspace=@writing-lab/worker",
     "dev:mcp": "npm run dev --workspace=@writing-lab/mcp",
-    "build:mcp": "npm run build --workspace=@writing-lab/mcp"
+    "build:mcp": "npm run build --workspace=@writing-lab/mcp",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -31,11 +34,13 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
+    "@opennextjs/cloudflare": "^1.20.20",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }
